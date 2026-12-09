@@ -481,8 +481,14 @@ class FlickKeyboardView(context: Context) : View(context) {
                 displayLabel = if (shiftNext) "A/a ▲" else "a/A"
             }
 
+            val maxLabelWidth = rect.width() - dp(10f)
             if (displaySub.isNotEmpty() && !isSpaceToConvert) {
-                mainTextPaint.textSize = if (k.isUtility) dp(14f) else dp(19f)
+                val baseSize = if (k.isUtility) dp(14f) else dp(19f)
+                mainTextPaint.textSize = baseSize
+                val measured = mainTextPaint.measureText(displayLabel)
+                if (measured > maxLabelWidth && maxLabelWidth > 0f) {
+                    mainTextPaint.textSize = baseSize * (maxLabelWidth / measured)
+                }
                 mainTextPaint.color = when {
                     isBsBulkState -> Color.parseColor("#FCA5A5")
                     k.action == "ENTER" -> Color.parseColor("#38BDF8")
@@ -494,14 +500,20 @@ class FlickKeyboardView(context: Context) : View(context) {
                 subTextPaint.color = if (isBsBulkState) Color.parseColor("#FCA5A5") else Color.parseColor("#94A3B8")
                 canvas.drawText(displaySub, cx, cy + dp(15f), subTextPaint)
             } else {
-                mainTextPaint.textSize = if (k.isUtility) dp(14.5f) else dp(20f)
+                val baseSize = if (k.isUtility) dp(14.5f) else dp(20f)
+                mainTextPaint.textSize = baseSize
+                val measured = mainTextPaint.measureText(displayLabel)
+                if (measured > maxLabelWidth && maxLabelWidth > 0f) {
+                    mainTextPaint.textSize = baseSize * (maxLabelWidth / measured)
+                }
                 mainTextPaint.color = when {
                     isSpaceToConvert -> Color.WHITE
                     k.action == "ENTER" -> Color.parseColor("#38BDF8")
                     k.action == "MODE" -> Color.parseColor("#A7F3D0")
                     else -> Color.WHITE
                 }
-                canvas.drawText(displayLabel, cx, cy + dp(6f), mainTextPaint)
+                val baselineY = cy - (mainTextPaint.descent() + mainTextPaint.ascent()) / 2f
+                canvas.drawText(displayLabel, cx, baselineY, mainTextPaint)
             }
 
             if (mode == Mode.EN && k.isEnDigitDown && k.chars.size >= 5) {
@@ -1256,7 +1268,7 @@ class FlickKeyboardView(context: Context) : View(context) {
                 if (mode == Mode.JA && isComposing) {
                     onConvertTap?.invoke()
                 } else {
-                    onDirectCommitText?.invoke(if (mode == Mode.JA) "　" else " ")
+                    onDirectCommitText?.invoke(if (mode == Mode.JA) " " else " ")
                 }
             }
             "MODE" -> {
